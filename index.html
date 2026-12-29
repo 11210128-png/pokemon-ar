@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>寶可夢全圖卡 AR 動態特效 — ピカチュウex SAR (v2 自動保存版)</title>
+<title>寶可夢全圖卡 AR 動態特效 — ピカチュウex SAR (v3 可開關選單版)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -47,6 +47,8 @@
     justify-content: space-between;
     align-items: center;
     pointer-events: none;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .badge {
     background: rgba(15, 20, 38, 0.72);
@@ -220,7 +222,7 @@
     position: fixed;
     bottom: 18px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(0);
     z-index: 10;
     display: flex;
     gap: 8px;
@@ -232,7 +234,38 @@
     padding: 10px 14px;
     border-radius: 18px;
     max-width: 94vw;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
   }
+  .controls.hidden {
+    transform: translateX(-50%) translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* 收合後右下角的浮動展開按鈕 */
+  #showMenuBtn {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 11;
+    background: rgba(15, 20, 38, 0.8);
+    border: 1px solid rgba(255, 223, 107, 0.6);
+    color: #ffe27a;
+    backdrop-filter: blur(10px);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    display: none;
+    cursor: pointer;
+  }
+  #showMenuBtn.visible {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   button, .upload-btn {
     background: rgba(255, 255, 255, 0.1);
     color: #fff;
@@ -300,14 +333,17 @@
   <button onclick="clearSavedCard()" style="padding:4px 10px;font-size:12px;border-color:#ff7b7b;color:#ff9e9e;">🗑️ 清除卡圖</button>
 </div>
 
-<div class="controls">
+<div class="controls" id="controlsBar">
   <button class="primary" onclick="triggerThunder()">⚡ 施放十萬伏特</button>
   <button onclick="launchFireworkBurst(5)">🎆 施放煙火</button>
   <button onclick="toggleCamera()" id="camBtn">📷 開啟 AR 相機</button>
   <button onclick="toggleAdjust()" id="adjBtn">🎯 微調/管理</button>
   <label class="upload-btn" for="file-input">🖼️ 上傳卡圖</label>
+  <button onclick="toggleMenu(false)" style="border-color:rgba(255,255,255,0.35);">🙈 收合清單</button>
   <input id="file-input" type="file" accept="image/*" />
 </div>
+
+<button id="showMenuBtn" onclick="toggleMenu(true)">📋 選單</button>
 
 <script>
 const cardWrap = document.getElementById('cardWrap');
@@ -324,9 +360,22 @@ const posXInput = document.getElementById('posX');
 const posYInput = document.getElementById('posY');
 const zoomInput = document.getElementById('zoom');
 const saveStatus = document.getElementById('saveStatus');
+const controlsBar = document.getElementById('controlsBar');
+const showMenuBtn = document.getElementById('showMenuBtn');
 
 const STORAGE_IMG_KEY = 'pokemon_ar_card_img_v2';
 const STORAGE_ALIGN_KEY = 'pokemon_ar_card_align_v2';
+
+function toggleMenu(show) {
+  if (show) {
+    controlsBar.classList.remove('hidden');
+    showMenuBtn.classList.remove('visible');
+  } else {
+    controlsBar.classList.add('hidden');
+    adjustBar.style.display = 'none';
+    showMenuBtn.classList.add('visible');
+  }
+}
 
 let w, h;
 function resize() {
